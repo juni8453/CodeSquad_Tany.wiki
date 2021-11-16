@@ -16,19 +16,44 @@
 HashMap 클래스는 Map 컬렉션 클래스에서 가장 많이 사용되는 클래스 !
 
 import java.util.HashMap;
+import java.util.Map;
+import java.util.Iterator;
 
-public class TestMap {
-  public static void main(String args[]) {
-    Map<String, String> map = new HashMap<>();
-    map.put("people", "사람");
-    map.put("baseball", "야구");
+public class MapEx {
+    public static void main(String[] args) {
+        Map<String, String> map = new HashMap<>();
+        map.put("people", "사람");
+        map.put("baseball", "야구");
 
-    System.out.println(map.get("people"));
-    System.out.println(map.containsKey("people"));
-    System.out.println(map.remove("people"));
-    System.out.println(map.size());
-  }
+        // 향상된 for문으로 map 데이터 꺼내기
+        for (String key :
+             map.keySet()) {
+            System.out.println("key : " + key + " " + "value : " + map.get(key));
+        }
+
+        // Iterator로 map 데이터 꺼내기
+        Iterator<String> keys = map.keySet().iterator();
+        while(keys.hasNext()) {
+            String key = keys.next();
+            System.out.println("key : " + key + " " + "value : " + map.get(key));
+        }
+
+        System.out.println(map.get("people"));
+        System.out.println(map.containsKey("people"));
+        System.out.println(map.remove("people"));
+        System.out.println(map.size());
+    }
 }
+
+출력결과!
+key : baseball value : 야구
+key : people value : 사람
+key : baseball value : 야구
+key : people value : 사람
+사람
+true
+사람
+1
 ```
 
 >put()
