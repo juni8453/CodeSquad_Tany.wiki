@@ -1,6 +1,6 @@
-## Map Interface에 대해서
+## `Map Interface에 대해서`
 
-### Map이란 ?
+### `Map`이란 ?
 
 - Map은 사전과 비슷하다. people이란 단어에 사람, baseball이란 단어에 야구라는 뜻이 부합되듯 key, value라는 한 쌍을 갖는 자료형이다.
 - Map은 List와 배열처럼 순차적으로 해당 요소 값을 구하지 않고 key를 통해 value를 얻는다.
@@ -89,19 +89,35 @@ System.out.println(map.size());
 ```
 
 ---
-### LinkedHashMap과 TreeMap
-- Map의 가장 큰 특징은 ***순서에 의존하지 않고 key로 value를 가져오는데 있다.***
-- 하지만 가끔 입력된 순서대로 데이터를 가져오고 싶은 경우도 있고 입력된 key에 의해 소트된 데이터를 가져오고 싶을 수도 있을 것이다.
-
+### `LinkedHashMap`과 `TreeMap`
+- Map의 가장 큰 특징은 `순서에 의존하지 않고 key로 value를 가져오는데 있다.`
+- 하지만 가끔 입력된 순서대로 데이터를 가져오고 싶은 경우와, 입력된 key에 의해 소트된 데이터를 가져오고 싶을 수도 있을 것이다.
   - 이런경우에 LinkedHashMap과 TreeMap을 사용하는 것이 유리하다.
-  - LinkedHashMap은 입력된 순서대로 데이터가 출력되는 특징을 가지고 있다.
-  - TreeMap은 입력된 key의 소트순으로 데이터가 출력되는 특징을 가지고 있다.
-  - ~이럴꺼면 리스트를 쓰는게 낫지 않나..?~
-
+  - `LinkedHashMap`은 입력된 순서대로 데이터가 출력되는 특징을 가지고 있다.
+  - `TreeMap`은 입력된 key의 소트순으로 데이터가 출력되는 특징을 가지고 있다.
 ---
 
+### `HashMap`과 `HashTable`의 정리 및 차이점
+```java
+두 클래스 모두 Map 인터페이스를 상속받아 사용하는 것이기 때문에 사용방법은 매우 유사하다.
+다만 HashMap은 key에서 null을 허용하는 반면, HashTable은 허용하지 않는다.
+```
+1. `보조 해시 함수`
+  - HashMap은 `보조 해시 함수`를 사용하기 때문에 보조 해시 함수를 사용하지 않는 HashTable에 비하여 `해시 충돌`이 덜 발생할 수 있어 상대적으로 성능상 이점이 있다.
+
+2. `동기화`
+  - HashMap의 경우 동기화를 지원하지 않는다. 
+  - 그래서 Hashtable은 동기화 처리라는 비용 때문에 HashMap에 비해 더 느리다고 한다.
+  - 그래도 현재는 멀티쓰레드 환경에서도 Hashtable 을 쓰기 보다는 HashMap을 다시 감싸서 Map m = Collections.synchronizedMap(new HashMap(...)); 과 같은 형태가 
+    최근에는 더 선호.
+
+#### 번외)
+- Vector, HashTable과 같은 기존의 컬렉션은 가능한 ArrayList, HashMap으로 사용하는 것이 좋다고 하네요.. ㅎ 상위호환 개념?
+
 + 하루 일과동안 한 일
->* 오전 호눅스 자바 수업 (Map, 프로세스와 스레드)
+>* 오전 호눅스 자바 수업 (Map, 프로세스와 스레
+***
+드)
 >* 그동안 미션한다고 정리 못했던 키워드들 정리
 >* 한글 시계 구현 시작 ~
 
