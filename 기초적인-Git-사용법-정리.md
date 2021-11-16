@@ -32,3 +32,11 @@
 - 지금까지 한 add와 commit은 모두 내 컴퓨터(로컬 저장소)에서 이루어진 활동이다 !
 - ***$ git push -u origin main 명령어*** 로 push 하면 끝.
 - 이후 Github Repository에서 Commit 한 파일들을 확인 할 수 있다.
+
+---
+
+>#### git status 에 deleted 된 파일들 한번에 지우고 반영하기
+- ***prompt> git add -u***    --> -u 옵션의 의미는 update tracked files
+- ***prompt> git commit -m "Message"***
+- ***prompt> git push***
+  - 이렇게 하면, 한 번에 삭제된 모든 파일을 스테이징에 올리고 저장소에 반영할 수 있다!
