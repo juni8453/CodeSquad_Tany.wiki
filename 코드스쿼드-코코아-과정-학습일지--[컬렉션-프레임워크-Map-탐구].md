@@ -2,8 +2,9 @@
 
 ### Map이란 ?
 
-- Map은 사전과 비슷하다. 즉, people이란 단어에 사람, baseball이란 단어에 야구라는 뜻이 부합되듯이 key, value라는 한 쌍을 갖는 자료형이다.
+- Map은 사전과 비슷하다. people이란 단어에 사람, baseball이란 단어에 야구라는 뜻이 부합되듯 key, value라는 한 쌍을 갖는 자료형이다.
 - Map은 List와 배열처럼 순차적으로 해당 요소 값을 구하지 않고 key를 통해 value를 얻는다.
+  - 따라서 Map은 key의 중복을 허용하지 않고 value의 중복은 허용한다.
   - baseball이란 단어의 뜻을 찾기 위해서 사전의 내용을 순차적으로 모두 검색하는 것이 아닌, baseball이라는 단어가 있는 곳 만을 펼쳐보는 것!
 
 ---
@@ -12,6 +13,7 @@
 
 ```java
 테스트 코드 전체
+HashMap 클래스는 Map 컬렉션 클래스에서 가장 많이 사용되는 클래스 !
 
 import java.util.HashMap;
 
