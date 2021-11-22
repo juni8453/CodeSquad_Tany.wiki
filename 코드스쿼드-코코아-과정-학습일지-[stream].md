@@ -1,0 +1,409 @@
+## stream에 대해
+
+### `stream` 
+
+- 자바 8부터 추가된 기능으로 ***컬렉션, 배열등의 저장 요소를 하나씩 참조하며 람다형을 적용하며 반복적으로 처리할 수 있도록 도와주는 기능***
+- stream은 주로 Collection, Arrays에서 쓰인다.
+- 물론 File, Generators, Stream ranges, Patten 등에서도 사용할 수 있다.
+
+### `stream`의 사용법
+- 스트림의 구조는 스트림 생성, 중개 연산, 최종 연산의 3단계로 나눌 수 있다.
+- 표기해보자면 `Collections와 같은 객체 집합` + `스트림생성()` + `중개연산()` + `최종연산()`;
+  - 스트림 API에서 사용할 수 있는 대표적인 중개 연산
+    1. 스트림 필터링 : `filter()`, `distinct()`
+    2. 스트림 변환 : `map()`, `flatMap()`
+    3. 스트림 제한 : `limit()`, `skip()`
+    4. 스트림 연산 결과 확인 : `peek()`
+    5. 스트림 정렬 : `sorted()`
+
+``` java
+스트림 생성 예제 코드
+
+List<String> names = Arrays.asList("jeong", "pro", "jdk", "java");
+Double[] dArray = {3.1, 3.2, 3.3};
+
+// Collection에서 스트림 생성
+names.stream();
+
+// 배열로 스트림 생성
+Arrays.stream(dArray);
+
+// 스트림 직접 생성
+Stream<Integer> str = Stream.of(1,2);
+```
+
+```java
+중개 연산 예제 코드
+
+1. Filter
+
+public class Filter {
+    public static void main(String[] args) {
+        List<String> list = Arrays.asList("a1", "a2", "b1", "b2", "c2", "c1", "c3");
+
+        // 스트림 직접 생성
+        Stream<String> stream1 = list.stream();
+        Stream<String> filtered1 = stream1.filter(s -> s.contains("1"));
+        filtered1.forEach(System.out::println);
+
+        // 한 줄로 합칠 수도 있다.
+        Stream<String> stream1 = list.stream();
+        stream1.filter(s -> s.contains("1")).forEach(System.out::println);
+
+        // 스트림은 일회용이므로 다시 사용하기 위해 생성
+        Stream<String> stream2 = list.stream();
+        Stream<String> filtered2 = stream2.filter(s -> s.startsWith("c"));
+        filtered2.forEach(System.out::println);
+    }
+}
+
+출력결과
+a1
+b1
+c1
+c2
+c1
+c3
+
+스트림을 생성하고 filter 중간연산을 이용해 1이 들어있는 요소를 뽑고, 다시 스트림을 생성해서 "c"로 시작하는 요소를 뽑아준다.
+
+
+1-1. Distinct
+
+public class Distinct {
+    public static void main(String[] args) {
+
+        List<Integer> list = Arrays.asList(1, 1, 3, 4, 5, 6, 6, 7);
+
+        // 스트림 직접 생성
+        Stream<Integer> stream1 = list.stream();
+        stream1.distinct().forEach(s -> System.out.print(s + " "));
+        System.out.println();
+        
+        // 위 코드처럼 Stream<Integer> 객체를 만들어도 되지만 오토박싱, 오토 언박싱 개념에서 봤을 때, IntStream을 사용하는게 더 효율적이다.
+        IntStream stream2 = IntStream.of(7, 5, 5, 2, 1, 2, 3, 5, 4, 6);
+        stream2.distinct().forEach(s -> System.out.print(s + " "));
+        System.out.println();
+    }
+}
+
+출력 결과
+1 3 4 5 6 7 
+7 5 2 1 3 4 6 
+
+distinct()는 중복 요소를 제외시켜준다.
+```
+
+```java
+중간 연산 예제 코드
+
+2. Map
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
+
+public class Map {
+    public static void main(String[] args) {
+        List<String> list = Arrays.asList("a1", "a2", "b1", "b2", "c2", "c1", "c3");
+        List<String> list2 = Arrays.asList("HTML", "CSS", "JAVA", "JAVASCRIPT");
+
+        System.out.println("첫 번째 예제");
+
+        // 스트림 생성
+        Stream<String> stream1 = list.stream();
+        Stream<String> map = stream1.map(s -> s.toUpperCase());
+        map.forEach(System.out::println);
+
+        // 한 줄로 작성할 수 있다.
+        // stream1.map(s -> s.toUpperCase()).forEach(System.out::println);
+
+        System.out.println("두 번째 예제");
+
+        // 스트림 생성
+        Stream<String> stream2 = list2.stream();
+        Stream<Integer> map2 = stream2.map(s -> s.length());
+        map2.forEach(System.out::println);
+
+        // 한 줄로 작성할 수 있다.
+        // stream2.map(s -> s.length()).forEach(System.out::println);
+
+        System.out.println("세 번째 예제");
+
+        // 스트림 직접 생성
+        Stream<String> strArr = Stream.of("I study hard", "You study JAVA", "I am hungry");
+        strArr.flatMap(s -> Stream.of(s.split(" +"))).forEach(System.out::println);
+        
+    }
+}
+
+
+출력 결과
+첫 번째 예제
+A1
+A2
+B1
+B2
+C2
+C1
+C3
+두 번째 예제
+4
+3
+4
+10
+세 번째 예제
+I
+study
+hard
+You
+study
+JAVA
+I
+am
+hungry
+
+Map은 각각 item을 변경하여 새로운 컨텐츠를 생성한다. 
+
+2-1. FlatMap
+
+import java.util.Arrays;
+import java.util.stream.Stream;
+
+public class FlatMap {
+    public static void main(String[] args) {
+        String[][] arrays = new String[][] {
+                {"a1", "a2", "a3"},
+                {"b1", "b2", "b3"},
+                {"c1", "c2", "c3"}
+        };
+        
+        Stream<String[]> stream1 = Arrays.stream(arrays);
+        Stream<String> stream2 = stream1.flatMap(s -> Arrays.stream(s));
+        stream2.forEach(System.out::println);
+
+        // 한 줄로 바꿔쓰기
+        // Stream<String[]> stream1 = Arrays.stream(arrays);
+        // stream1.flatMap(s -> Arrays.stream(s)).forEach(System.out::println);
+
+        // 이렇게 써도 가능!
+//        Stream<String[]> strArr = Stream.of(
+//                new String[]{"a1", "a2", "a3"},
+//                new String[]{"b1", "b2", "b3"},
+//                new String[]{"c1", "c2", "c3"});
+//
+//        strArr.flatMap(s -> Arrays.stream(s)).forEach(System.out::println);
+    }
+}
+
+
+출력 결과
+a1
+a2
+a3
+b1
+b2
+b3
+c1
+c2
+c3
+
+FlatMap은 여러 개의 스트림을 한 개의 스트림으로 합쳐준다.
+
+```
+
+```java
+중간 연산 예제 코드
+
+3. Limit(), Skip()
+public class Limit {
+    public static void main(String[] args) {
+
+        IntStream stream1 = IntStream.range(0, 10);
+        IntStream stream2 = IntStream.range(0, 10);
+        IntStream stream3 = IntStream.range(0, 10);
+
+        stream1.skip(4).forEach(s -> System.out.print(s + " "));
+        System.out.println();
+
+        stream2.limit(5).forEach(s -> System.out.print(s + " "));
+        System.out.println();
+
+        stream3.skip(3).limit(5).forEach(s -> System.out.print(s + " "));
+    }
+}
+
+출력 결과
+4 5 6 7 8 9 
+0 1 2 3 4 
+3 4 5 6 7 
+
+skip()은 요소를 건너뛰는 메소드, limit()는 요소의 갯수를 제한하는 메소드이다.
+
+```
+
+```java
+중간 연산 예제 코드
+
+4. Sorted()
+
+public class Sorted {
+    public static void main(String[] args) {
+        System.out.println("첫 번째 예제");
+
+        Stream<String> stream1 = Stream.of("JAVA", "HTML", "JAVASCRIPT", "CSS");
+        Stream<String> stream2 = Stream.of("JAVA", "HTML", "JAVASCRIPT", "CSS");
+
+        stream1.sorted().forEach(s -> System.out.print(s + " "));
+        System.out.println();
+
+        stream2.sorted(Comparator.reverseOrder())
+                .forEach(s -> System.out.print(s + " "));
+
+        System.out.println("두 번째 예제");
+
+        List<String> list = Arrays.asList("JAVA", "KOTLIN", "RUBY", "SMALLTALK");
+        System.out.println("sorted : ");
+        list.stream().sorted().forEach(System.out::println);
+
+        System.out.println("reversed :");
+        list.stream().sorted(Comparator.reverseOrder()).forEach(System.out::println);
+    }
+}
+
+출력 결과
+
+첫 번째 예제
+CSS HTML JAVA JAVASCRIPT 
+JAVASCRIPT
+JAVA
+HTML
+CSS
+
+두 번째 예제
+sorted : 
+JAVA
+KOTLIN
+RUBY
+SMALLTALK
+reversed :
+SMALLTALK
+RUBY
+KOTLIN
+JAVA
+
+sorted()은 요소의 정렬을 도와주는 메소드이다.
+sorted()는 parameter가 없기 때문에 이를 사용하려면 정렬하려는 객체가 Comparable 인터페이스를 구현하고 있어야 사용이 가능하다.
+여기서는 String이 기본적으로 Comparable을 구현하고 있기 떄문에 정상적으로 동작한다.
+
+```
+
+```java
+4-1. Sorted(Comparator)
+
+public class StreamComparator {
+    public static void main(String[] args) {
+        Stream<Student> studentStream = Stream.of(
+                new Student("이자바", 3, 300),
+                new Student("김자바", 1, 200),
+                new Student("안자바", 2, 100),
+                new Student("박자바", 2, 150),
+                new Student("소자바", 1, 200),
+                new Student("나자바", 3, 290),
+                new Student("감자바", 3, 180)
+        );
+
+        studentStream.sorted(Comparator.comparing(Student::getBan)
+                .thenComparing(Student::getTotalScore)
+                        .thenComparing(Comparator.reverseOrder()))
+                .forEach(System.out::println);
+//                .forEach(s -> System.out.println(s + " "));
+
+    }
+}
+
+// Comparable<T> 인터페이스 구현
+// 기본적으로 sorted를 사용하려면 정렬하려는 객체에 Comparable 인터페이스가 구현되있어야 한다.
+
+class Student implements Comparable<Student> {
+    String name;
+    int ban;
+    int totalScore;
+
+    Student(String name, int ban, int totalScore) {
+        this.name = name;
+        this.ban = ban;
+        this.totalScore = totalScore;
+    }
+
+    String getName() {return name;}
+    int getBan() {return ban;}
+    int getTotalScore() {return totalScore;}
+
+    public String toString() {
+        return String.format("[%s, %d, %d]", name, ban, totalScore);
+    }
+
+    @Override
+    public int compareTo(Student s) {
+        return 0;
+    }
+}
+
+출력 결과
+
+[김자바, 1, 200]
+[소자바, 1, 200]
+[안자바, 2, 100]
+[박자바, 2, 150]
+[감자바, 3, 180]
+[나자바, 3, 290]
+[이자바, 3, 300]
+
+String이나 Integer와 같은 클래스는 내부에 Comparable 인터페이스를 구현하고 있기 때문에 따로 구현하지 않아도 되지만,
+커스텀 클래스는 (여기서는 Student) 구현을 해줘야 Comparator 클래스를 사용할 수 있다.
+정렬 기준이 두 개 이상이라면 .thenComparing()을 붙여서 사용하자.
+
+```
+
+```java
+public class Peek {
+    public static void main(String[] args) {
+        int[] intArr = {5, 4, 3, 2, 1};
+
+        System.out.println("[peek()를 마지막에 호출한 경우]");
+        Arrays.stream(intArr)
+                .filter(a -> a % 2 == 0)
+                .peek(n -> System.out.println(n));    // 최종 연산 메서드가 아니기 때문에 동작하지 않음
+
+        System.out.println("[최종 처리 메소드를 마지막에 호출한 경우]");
+        int total = Arrays.stream(intArr)
+                .filter(a -> a % 2 == 0)
+                .peek(n -> System.out.println(n))   
+                .sum();                              // sum() 최종 연산 메서드이기 때문에 동작
+        System.out.println("총합: " + total);
+
+        System.out.println("[forEach를 마지막에 호출한 경우]");
+        Arrays.stream(intArr)
+                .filter(a -> a % 2 == 0)
+                .forEach(n -> System.out.println(n)); // forEach() 또한 최종 메소드로 동작함
+    }
+}
+
+출력 결과
+
+[peek()를 마지막에 호출한 경우]
+[최종 처리 메소드를 마지막에 호출한 경우]
+4
+2
+총합: 6
+[forEach를 마지막에 호출한 경우]
+4
+2
+
+peek() 메소드는 중개 연산 메소드 주로 개발자가 디버깅을 하는데 사용한다.
+최종 연산 메소드가 아니기 때문에 peek()로 끝나는 코드는 동작하지 않는다.
+즉, sum(), forEach() 등과 같은 최종 연산 메소드로 끝내야만 코드가 정상 작동한다.
+
+```
+---
