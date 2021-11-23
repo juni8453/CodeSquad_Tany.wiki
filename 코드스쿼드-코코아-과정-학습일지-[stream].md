@@ -181,11 +181,11 @@ public class Map2 {
         filenameString.forEach(System.out::println);
 
         // 위의 코드를 여러 중개 연산 조건들을 걸고 최종 연산 forEach 까지 이어서 쓰기
-        fileStream = Stream.of(fileArr);
+        fileStream = Stream.of(fileArr);                 
         fileStream.map(f -> f.getName())
-                .filter(f -> f.indexOf('.') != -1)
-                .map(f -> f.substring(f.indexOf('.') + 1))
-                .map(f -> f.toUpperCase())
+                .filter(f -> f.indexOf('.') != -1)             // 확장자가 없는 것은 제외
+                .map(f -> f.substring(f.indexOf('.') + 1))     // 확장자만 추출
+                .map(f -> f.toUpperCase())                     // 모두 대문자로 변환 
                 .distinct()
                 .forEach(System.out::println);
 
