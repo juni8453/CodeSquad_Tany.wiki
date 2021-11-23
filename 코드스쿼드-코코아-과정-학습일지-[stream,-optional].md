@@ -9,12 +9,26 @@
 ### `stream`의 사용법
 - 스트림의 구조는 스트림 생성, 중개 연산, 최종 연산의 3단계로 나눌 수 있다.
 - 표기해보자면 `Collections와 같은 객체 집합` + `스트림생성()` + `중개연산()` + `최종연산()`;
+- 중개 연산은 최종 연산 전에 파이프라인으로 연결해서 
+- 최종 연산은 지연(lazy)되었던 모든 중개 연산들이 최종 연산 시에 모두 수행되는 것이다. 이렇게 최종 연산 시에 모든 요소를 소모한 해당 스트림은 더는 사용할 수 없게 된다.
+- 중개 연산은 스트림을 전달받아 스트림을 반환하는데, 파이프 라인으로 연결해서 연속으로 연결해서 사용할 수 있다.
+- 또한 중개 연산은 필터-맵(filter-map) 기반의 API를 사용함으로 지연(lazy) 연산을 통해 성능을 최적화할 수 있다. (즉 중개 연산 시 바로바로 계산하는게 아님)
+
   - 스트림 API에서 사용할 수 있는 대표적인 중개 연산
-    1. 스트림 필터링 : `filter()`, `distinct()`
-    2. 스트림 변환 : `map()`, `flatMap()`
-    3. 스트림 제한 : `limit()`, `skip()`
-    4. 스트림 연산 결과 확인 : `peek()`
-    5. 스트림 정렬 : `sorted()`
+    1. 요소의 필터링 : `filter()`, `distinct()`
+    2. 요소의 변환 : `map()`, `flatMap()`
+    3. 요소의 제한 : `limit()`, `skip()`
+    4. 요소의 연산 결과 확인 : `peek()`
+    5. 요소의 정렬 : `sorted()`
+
+  - 스트림 API에서 사용할 수 있는 대표적인 최종 연산
+    1. 요소의 출력 : `forEach()` 
+    2. 요소의 검색 : `findFirst()`, `findAny`
+    3. 요소의 검사 : `anyMatch()`, `allMatch()`, `noneMatch()`
+    4. 요소의 통계 : `count()`, `min()`, `max()`
+    5. 요소의 연산 : `sum()`, `average()`
+    6. 요소의 소모 : `reduce()`
+    7. 요소의 수집 : `collect()` 
 
 ``` java
 스트림 생성 예제 코드
@@ -31,6 +45,9 @@ Arrays.stream(dArray);
 // 스트림 직접 생성
 Stream<Integer> str = Stream.of(1,2);
 ```
+---
+
+### 중개 연산 에졔
 
 ```java
 중개 연산 예제 코드
@@ -449,6 +466,254 @@ peek() 메소드는 중개 연산 메소드 주로 개발자가 디버깅을 하
 ```
 ---
 
+### 최종 연산 예제
+
+```java
+1. ForEach()
+
+public class ForEach {
+    public static void main(String[] args) {
+        Stream<String> stream = Stream.of("넷", "둘", "셋", "하나");
+        stream.forEach(s -> System.out.print(s + " "));
+    }
+}
+
+출력 결과
+
+넷 둘 셋 하나
+
+자세한 설명 생략 
+
+```
+
+```java
+2. reduce()
+
+public class Reduce {
+    public static void main(String[] args) {
+
+        // reduce() 메소드는 첫 번째, 두 번째 요소로 연산을 수행한 뒤, 그 결과와 세 번째 요소를 가지고 또 연산을 수행한다.
+        // 이런 식으로 해당 스트림의 모든 요소를 소모하여 연산을 수행하고, 그 결과를 반환한다.
+
+        System.out.println("첫 번째 예제");
+        Stream<Integer> numbers = Stream.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+
+        // Optional<IntegeR> sum = numbers.reduce(Integer::sum); 와 동일한 식
+        Optional<Integer> sum = numbers.reduce((x, y) -> x + y);
+
+        // ifPresent() 메소드는 값이 있으면 주어진 람다식을 진행하고 없으면 아무 일도 하지 않는다.
+        sum.ifPresent(s -> System.out.print("sum : " + s));
+        System.out.println();
+
+        System.out.println("두 번째 예제");
+        // 초기 값 있는 reduce() identity 인자로 초기 값을 설정할 수 있다.
+        IntStream numbers2 = IntStream.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+        Integer sum2 = numbers2.reduce(10, (x, y) -> x + y);
+        System.out.println("sum2 : " + sum2);
+
+        System.out.println("세 번째 예제");
+        // 병렬 처리
+        IntStream number3 = IntStream.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+        Integer sum3 = number3.parallel().reduce(0, (x, y) -> x + y);
+        System.out.println("sum3 : " + sum3);
+
+        System.out.println("네 번째 예제");
+        IntStream number4 = IntStream.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+        Integer sum4 = number4.parallel().reduce(0, (x, y) -> x - y);
+        System.out.println("sum4 : " + sum4);
+        
+    }
+}
+
+출력 결과
+
+첫 번째 예제
+sum : 55
+
+두 번째 예제
+sum2 : 65
+
+세 번째 예제
+sum3 : 55
+
+네 번째 예제
+sum4 : -5
+
+
+2-1. reduce() 다른 예제
+
+public class StreamReducd {
+    public static void main(String[] args) {
+        String[] strArr =
+                {"Inheritance", "Java", "Lambda", "stream",
+                "OptionalDouble", "IntStream", "count", "sum"};
+
+        Stream.of(strArr).forEach(System.out::println);
+
+        // noneMatch() -> 모든 요소가 불일치할 때 true
+        boolean noEmptyStr = Stream.of(strArr).noneMatch(s -> s.length() == 0);
+        Optional<String> sWord = Stream.of(strArr)
+                .filter(s -> s.charAt(0) == 'a').findFirst();
+
+        Optional<String> eWord = Stream.of(strArr)
+                .filter(e -> e.charAt(0) == 's').findFirst();
+
+        System.out.println("noEmptyStr = " + noEmptyStr);
+
+        // Optional을 반환받는 참조변수 sWord의 람다식 결과에 일치하는 것이 없음 -> 코드가 동작하지 않는다.
+        // 따라서 sWord는 get() 메소드로 꺼내올 수 없다. NoSuchElementException 예외 발생
+//        System.out.println(sWord.get());
+        sWord.ifPresent(s -> System.out.println(sWord));
+        System.out.println(eWord.get());
+        eWord.ifPresent(e -> System.out.println(eWord));
+
+        // Stream<String[]>을 IntStream으로 변환
+        IntStream intStream1 = Stream.of(strArr).mapToInt(String::length);
+        IntStream intStream2 = Stream.of(strArr).mapToInt(String::length);
+        IntStream intStream3 = Stream.of(strArr).mapToInt(s -> s.length());
+        IntStream intStream4 = Stream.of(strArr).mapToInt(s -> s.length());
+
+        int count = intStream1.reduce(0, (x, y) -> x + 1);
+        int sum   = intStream2.reduce(0, (x, y) -> x + y);
+
+        System.out.println("count : " + count);
+        System.out.println("sum : " + sum);
+
+        OptionalInt max = intStream3.reduce(Integer::max);
+        OptionalInt min = intStream4.reduce(Integer::min);
+
+        // Optional 객체에서 값을 가져올 때 get() 메소드 사용
+        System.out.println("max : " + max.getAsInt());
+        System.out.println("min : " + min.getAsInt());
+    }
+}
+
+출력 결과
+
+Inheritance
+Java
+Lambda
+stream
+OptionalDouble
+IntStream
+count
+sum
+noEmptyStr = true
+stream
+Optional[stream]
+count : 8
+sum : 58
+max : 14
+min : 3
+```
+
+```java
+3. FindFirst()
+
+public class FindFirst {
+    public static void main(String[] args) {
+        IntStream stream1 = IntStream.of(4, 2, 7, 3, 5, 1, 6);
+        IntStream stream2 = IntStream.of(4, 2, 7, 3, 5, 1, 6);
+
+        OptionalInt result1 = stream1.sorted().findFirst();
+        System.out.println(result1.getAsInt());
+
+        OptionalInt result2 = stream2.sorted().findFirst();;
+        System.out.println(result2.getAsInt());
+    }
+}
+
+출력 결과
+
+1
+1
+
+findFirst()와 findAny() 메소드는 해당 스트림에서 첫 번째 요소를 참조하는 Optional 객체를 반환하는데, 두 메소드 모두 비어 있는 스트림에서는 비어있는 Optional 객체를 반환한다.
+
+위의 예제에서 볼 수 있듯이 두 메소드의 결과는 같게 출력된다.
+하지만 병렬 스트림인 경우에는 findAny() 메소드를 사용해야만 정확한 연산 결과를 반환할 수 있다 ! (병렬 처리는 parallel() 사용한 것을 뜻함)
+
+findFirst()는 여러 요소가 조건에 부합해도 Stream의 순서를 고려하여 가장 앞에 있는 요소를 리턴한다.
+
+반면에 findAny()는 Multi thread에서 Stream을 처리할 때 가장 먼저 찾은 요소를 리턴한다. 따라서 Stream의 뒤쪽에 있는 element가 리턴될 수 있다.
+
+```
+
+```java
+4. AllMatch(), AnyMatch(), NoneMatch()
+
+public class Match {
+    public static void main(String[] args) {
+        IntStream stream1 = IntStream.of(30, 90, 70, 10);
+        IntStream stream2 = IntStream.of(30, 90, 70, 10);
+
+        System.out.println(stream1.anyMatch(s -> s > 80));
+        System.out.println(stream2.allMatch(s -> s > 80));
+        System.out.println(stream3.noneMatch(s -> s > 100));
+    }
+}
+
+
+출력 결과
+
+true
+false
+true
+
+anyMatch() : 해당 스트림의 일부 요소가 특정 조건을 만족할 경우에 true를 반환함.
+allMatch() : 해당 스트림의 모든 요소가 특정 조건을 만족할 경우에 true를 반환함.
+noneMatch() : 해당 스트림의 모든 요소가 특정 조건을 만족하지 않을 경우에 true를 반환함.
+
+```
+
+```java
+5. Count(), Max(), Min()
+
+public class CountMinMax {
+    public static void main(String[] args) {
+        IntStream stream1 = IntStream.of(30, 90, 70, 10);
+        IntStream stream2 = IntStream.of(30, 90, 70, 10);
+        IntStream stream3 = IntStream.of(30, 90, 70, 10);
+
+        System.out.println(stream1.count());
+
+        // max(), min()은 Optional 객체를 얻기 때문에 get() 사용해서 값 출력
+        System.out.println(stream2.max().getAsInt());
+        System.out.println(stream3.min().getAsInt());
+    }
+}
+
+출력 결과
+
+4
+90
+10
+
+```
+
+```java
+6. Sum(), Average()
+
+public class SumAverage {
+    public static void main(String[] args) {
+        IntStream stream1 = IntStream.of(30, 90, 70, 10);
+        DoubleStream stream2 = DoubleStream.of(30.3, 90, 9, 70.7, 10.1);
+
+        System.out.println(stream1.sum());
+
+        // average() 메소드는 Optional 객체를 반환하기 때문에 get() 사용
+        System.out.println(stream2.average().getAsDouble());
+    }
+}
+
+출력 결과
+
+200
+42.019999999999996
+
+```
+
+---
 ### `Optional<T>`
 - Optional<T>는 ***T타입의 객체'를 감싸는 래퍼 클래스이다.*** 즉 Optional 타입의 객체에는 모든 타입의 객체를 다 담을 수 있다.
 - 최종 연산의 결과를 반환할 때, Optional을 이용하면 null 체크를 위한 If문 없이도 `NullPointerException`이 발생하지 않는 보다 안전하고 간결한 코드를 작성할 수 있다.
