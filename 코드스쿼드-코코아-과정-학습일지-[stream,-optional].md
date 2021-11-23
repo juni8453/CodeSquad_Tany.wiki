@@ -448,3 +448,89 @@ peek() 메소드는 중개 연산 메소드 주로 개발자가 디버깅을 하
 
 ```
 ---
+
+### `Optional<T>`
+- Optional<T>는 ***T타입의 객체'를 감싸는 래퍼 클래스이다.*** 즉 Optional 타입의 객체에는 모든 타입의 객체를 다 담을 수 있다.
+- 최종 연산의 결과를 반환할 때, Optional을 이용하면 null 체크를 위한 If문 없이도 `NullPointerException`이 발생하지 않는 보다 안전하고 간결한 코드를 작성할 수 있다.
+
+### `Optional<T>` 객체 생성, 초기화
+- 객체를 생성할 땐 of()와 ofNullable()을 사용한다. (참조변수 값이 null일 가능성이 있다면 of() 대신 ofNullable()을 사용)
+- 초기화 할 땐 null로 초기화 하기 보다는, 빈 객체로 초기화 하자.
+```java
+Optional<T> 객체 생성 및 초기화 예제 코드
+
+// 객체 생성
+String str = "abc"
+Optional optVal = Optional.of(str);
+Optional optVal = Optional.of("abc");
+Optional optVal = Optional.of(new String("abc"));
+
+// 만약 참조변수 값이 null일 가능성이 있다면 ?
+Optional optVal = Optional.ofNullable(null);
+
+// Optional<T> 타입의 참조변수를 기본 값으로 초기화
+Optional<String> optVal = null;    // 권장하지 않는 방법
+Optional<String> optVal = Optional.<String>empty();
+Optional<String> optVal = Optional.empty(); // 지네릭 생략 가능
+```
+
+### `Optional<T>` 객체 생성, 초기화
+- Optional에 저장된 값을 가져올 땐 get()을 사용한다.
+- 값이 null일 때는 `NoSuchElementException`이 발생하기 떄문에 orElse()로 대채할 값을 지정할 수 있다.
+```java
+int result1 = Optional.of("123")
+                .filter(x -> x.length() > 0)
+                .map(Integer::parseInt)
+                .orElse(-1);    // 값이 null 일 때, NoSuchElementException 발생 > 이를 대비하여 orElse()로 대체 값 지정
+
+```
+
+```java
+Optional<T> 사용 예제
+
+public class StreamOptional {
+    public static void main(String[] args) {
+        Optional<String> optStr = Optional.of("abcde");         // Optional.of() 사용해서 값 삽입
+        Optional<Integer> optInt = optStr.map(s -> s.length()); // map() 이용해서 String > Integer 변환 > length 추출
+        System.out.println("optStr = " + optStr.get());
+        System.out.println("optInt = " + optInt.get());
+
+        int result1 = Optional.of("123")
+                .filter(x -> x.length() > 0)
+                .map(Integer::parseInt)
+                .orElse(-1);    // 값이 null 일 때, NoSuchElementException 발생 > 이를 대비하여 orElse()로 대체 값 지정
+
+        int result2 = Optional.of("")
+                .filter(x -> x.length() > 0)
+                .map(Integer::parseInt)
+                .orElse(-1);
+
+        System.out.println("result1 = " + result1);
+        System.out.println("result2 = " + result2);
+
+        // ifPresent()는 void 이기 때문에 return 받는 변수가 있으면 안된다.
+//        int result3 = Optional.of("456")
+//                .map(Integer::parseInt)
+//                .ifPresent(x -> System.out.printf("result3 = %d%n", x));
+
+        Optional.of("456")
+                .map(Integer::parseInt)
+                .ifPresent(x -> System.out.printf("result3 = %d%n", x));
+
+        OptionalInt optionalInt1 = OptionalInt.of(0);   // 0 저장
+        OptionalInt optionalInt2 = OptionalInt.empty(); // 빈 객체 생성
+
+        System.out.println(optionalInt1.isPresent());
+        System.out.println(optionalInt2.isPresent());
+
+        System.out.println(optionalInt1.getAsInt());
+//        System.out.println(optionalInt2.getAsInt()); 빈 객체기 때문에 NoSuchElementException 발생
+        
+        System.out.println("optionalInt1 = " + optionalInt1);
+        System.out.println("optionalInt2 = " + optionalInt2);
+        System.out.println("optionalInt1 와 optional2 는 같은가 ? " + optionalInt1.equals(optionalInt2));
+
+    }
+}
+
+```
